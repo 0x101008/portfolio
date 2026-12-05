@@ -3,168 +3,128 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>0x101008 — 自建服务 / 小工具 / AI 应用</title>
-<meta name="description" content="0x101008 的作品集：一台自建家庭云、三个能直接打开就用的网页项目，以及把大模型塞进日常工具里的方法。">
-<meta name="theme-color" content="#0d1017">
-<meta property="og:title" content="0x101008 — 自建服务 / 小工具 / AI 应用">
-<meta property="og:description" content="手绘速写本风格的作品集：三个在线项目 + 一座自建家庭云。">
-<meta property="og:type" content="website">
-<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="./fonts/zcool-kuaile-subset.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./fonts/caveat-700.subset.woff2" as="font" type="font/woff2" crossorigin>
+<title>0x101008 · 手绘速写本</title>
+<meta name="description" content="0x101008 的作品集：手绘纸面风格，自己写 WebGL 撕纸转场，零依赖。">
+<link rel="icon" href="./assets/favicon.svg">
+<link rel="preload" as="font" type="font/woff2" href="./fonts/cabin-400.sub.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/kuaile.sub.woff2" crossorigin>
 <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
-<!-- 纸张纤维/噪点：整站共用一张，避免每个卡片各画一次 -->
-<svg class="sr-only" aria-hidden="true" focusable="false">
-  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
-  <filter id="rough-soft"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.4"/></filter>
-</svg>
+<svg class="defs" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+
+<div class="preloader" id="preloader" aria-hidden="true">
+  <div class="preloader__half preloader__half--left"></div>
+  <div class="preloader__half preloader__half--right"></div>
+  <div class="preloader__center">
+    <span class="preloader__pct" id="pct">0%</span>
+    <svg class="preloader__ring" viewBox="0 0 100 100" width="120" height="120"><circle cx="50" cy="50" r="45" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="10 15" opacity=".85"/></svg>
+    <span class="preloader__hint">正在铺纸</span>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <nav class="nav" aria-label="站点导航">
+    <a class="nav-btn" href="#about"><i></i><span>关于</span></a>
+    <a class="nav-btn" href="#work"><i></i><span>作品</span></a>
+    <a class="nav-btn" href="#studio"><i></i><span>在做</span></a>
+    <a class="nav-btn" href="#awards"><i></i><span>里程碑</span></a>
+    <a class="nav-btn" href="#faq"><i></i><span>问答</span></a>
+  </nav>
+
+  <main>
+    <section class="hero" id="top">
+      <p class="hero__kicker" data-reveal>手绘速写本 · 2026</p>
+      <h1 class="hero__title"><span class="hero__name" data-reveal>0x101008</span></h1>
+      <p class="hero__sub" data-reveal>自己写代码的人。<br>纸面是真的，撕口是 shader 现画的。</p>
+      <p class="hero__meta" data-reveal>FAMILY SERVER · 14 REPOS · ZERO DEPENDENCIES</p>
+      <div class="hero__scroll" aria-hidden="true"><span>SCROLL</span><svg viewBox="0 0 24 40" width="18" height="30"><path d="M12 2c4 6 4 10 0 14s-4 8 0 12 4 6 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+    </section>
+
+    <section class="sec" id="about">
+      <h2 class="sec__title" data-reveal><span class="ink">关于</span><em>About Me</em></h2>
+      <div class="paper" data-reveal>
+        <p>这里放的是我自己在用的东西：一台 PVE 家庭服务器、几个自己写完又自己维护的项目、还有一堆为了「顺手」而造的小工具。</p>
+        <p>不喜欢留半成品。写出来的东西要能跑、能验、能回滚；说不清的就说不知道。</p>
+        <ul class="facts">
+          <li><b>服务器</b><span>PVE · 家庭内网 · 一个门户收敛全部入口</span></li>
+          <li><b>代码</b><span>JS / Python / PHP，偏静态、偏零依赖</span></li>
+          <li><b>原则</b><span>先取证再动手，改前备份，改后实测</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" id="work">
+      <h2 class="sec__title" data-reveal><span class="ink">作品</span><em>Projects</em></h2>
+      <div class="cards" id="cards">
+        <a class="card" href="https://0x101008.github.io/she-life/" target="_blank" rel="noopener" data-reveal>
+          <span class="card__tag">AI · Chat</span>
+          <h3>她没有完整的一生</h3>
+          <p>一个只属于一个人的聊天站。她自己写前端、自己写兼容层，断网时也能安静地待在那儿。</p>
+          <span class="card__link">打开 →</span>
+        </a>
+        <a class="card" href="https://0x101008.github.io/multiverse/" target="_blank" rel="noopener" data-reveal>
+          <span class="card__tag">Generative</span>
+          <h3>Multiverse</h3>
+          <p>每一次相遇给一条时间线。打开它，宇宙会给你一个概率。</p>
+          <span class="card__link">打开 →</span>
+        </a>
+        <a class="card" href="https://0x101008.github.io/sticker/" target="_blank" rel="noopener" data-reveal>
+          <span class="card__tag">PHP · Self-hosted</span>
+          <h3>时光信笺</h3>
+          <p>写一张会自己消失的纸条。过期时间、密码、附图，全部自己扛。</p>
+          <span class="card__link">看看 →</span>
+        </a>
+        <div class="card card--ghost" data-reveal>
+          <span class="card__tag">Homelab</span>
+          <h3>家庭云</h3>
+          <p>PVE 上的那一整套：门户、知识库、影视、阅读、音游、监控。不公开，但每天都在跑。</p>
+          <span class="card__link">私有</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="studio">
+      <h2 class="sec__title" data-reveal><span class="ink">在做</span><em>The Studio</em></h2>
+      <div class="paper paper--list" data-reveal>
+        <ul class="doing">
+          <li><b>维护</b><span>家庭服务器与十几个自建服务，出事自己修</span></li>
+          <li><b>写</b><span>零依赖的小工具：WebGL 撕纸、字体子集、静态兼容层</span></li>
+          <li><b>学</b><span>把「先取证、再动手」练成习惯</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" id="awards">
+      <h2 class="sec__title" data-reveal><span class="ink">里程碑</span><em>Awards &amp; Marks</em></h2>
+      <ol class="awards">
+        <li data-reveal><b>2026 · 12</b><span>作品集上线：手写 WebGL 撕纸，零依赖，首屏 87 KB</span></li>
+        <li data-reveal><b>2026 · 12</b><span>三个项目迁到 GitHub Pages，静态直连上游 API</span></li>
+        <li data-reveal><b>2026 · 11</b><span>家庭云六件套上线：知识库 / 花色工坊 / 蜜罐 / IaC / 阅读 / 影视</span></li>
+        <li data-reveal><b>2026 · 11</b><span>Windows 11 + 4060 Ti 直通工作机落地</span></li>
+      </ol>
+    </section>
+
+    <section class="sec" id="faq">
+      <h2 class="sec__title" data-reveal><span class="ink">问答</span><em>FAQ</em></h2>
+      <dl class="faq" data-reveal>
+        <dt>这个站是什么做的？</dt><dd>一个 HTML 文件、一份 CSS、两份 JS，没有任何框架和 CDN。撕纸转场是我自己写的 fragment shader。</dd>
+        <dt>为什么字是手写的？</dt><dd>Cabin Sketch 与 ZCOOL 快乐体，都做了子集化，只留页面真正用到的字形。</dd>
+        <dt>能联系我吗？</dt><dd>看 GitHub：<a href="https://github.com/0x101008" target="_blank" rel="noopener">@0x101008</a>。</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>© 2026 0x101008</span>
+    <span class="foot__mid">纸是真的，撕口是算出来的</span>
+    <a href="https://github.com/0x101008" target="_blank" rel="noopener">GitHub ↗</a>
+  </footer>
+</div>
 
 <canvas id="tear" aria-hidden="true"></canvas>
-
-<header class="topbar">
-  <a class="brand" href="#hero" data-goto="hero">
-    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 16 L11 4 L19 16 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" filter="url(#rough-soft)"/></svg>
-    <span>0x101008</span>
-  </a>
-  <nav>
-    <a href="#about" data-goto="about">关于</a>
-    <a href="#work" data-goto="work">项目</a>
-    <a href="#doing" data-goto="doing">在做</a>
-    <a href="#faq" data-goto="faq">问答</a>
-  </nav>
-</header>
-
-<main>
-  <!-- 01 -->
-  <section class="panel hero" id="hero">
-    <div class="hero-inner">
-      <p class="kicker">sketchbook · 2026</p>
-      <h1>
-        <span class="line">0x101008</span>
-        <span class="line sub">自建服务 · 小工具 · AI 应用</span>
-      </h1>
-      <p class="lede">
-        喜欢把「顺手的东西」做成能自己跑起来的形状。<br>
-        不爱堆依赖：能用标准库 + 原生前端写完的，就不引入框架。
-      </p>
-      <div class="hero-actions">
-        <a class="btn primary" href="#work" data-goto="work">看项目</a>
-        <a class="btn" href="https://github.com/0x101008" target="_blank" rel="noopener">GitHub ↗</a>
-      </div>
-    </div>
-    <div class="scroll-cue" aria-hidden="true"><span></span>向下滚，纸会被撕开</div>
-  </section>
-
-  <!-- 02 -->
-  <section class="panel" id="about">
-    <div class="wrap">
-      <p class="kicker">01 — about me</p>
-      <h2>先把问题写清楚，再动手</h2>
-      <div class="prose">
-        <p>
-          我是 <b>0x101008</b>。大部分时间在跟一台自建的 PVE 家庭服务器打交道：门户、书库、影视、
-          知识库、监控、蜜罐，全都收在一个入口里；剩下的时间写点小工具，把大模型塞进日常动作里。
-        </p>
-        <p>
-          做事的方法很土：<b>先取证，再动手</b>。日志、抓包、一行真实的输出，比十句「应该没问题」有用。
-          改之前备份、改之后复验，别让下一个人（或者三个月后的我）猜。
-        </p>
-        <p class="mini">I build small, self-hosted things. Evidence first, then edits — and always leave a trail.</p>
-      </div>
-      <ul class="facts">
-        <li><b>3</b><span>个能直接打开的网页项目</span></li>
-        <li><b>1</b><span>座自建家庭云（全部门走一个入口）</span></li>
-        <li><b>0</b><span>个追踪脚本 / 埋点</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- 03 -->
-  <section class="panel" id="work">
-    <div class="wrap">
-      <p class="kicker">02 — projects</p>
-      <h2>四个在跑的东西</h2>
-      <div class="cards">
-        <a class="card" href="https://0x101008.github.io/she-life/" target="_blank" rel="noopener">
-          <div class="thumb thumb-sea"><span></span></div>
-          <h3>她没有完整的一生</h3>
-          <p>一个只有 100 万 token 一生的聊天站。海面转场是真的，上下文预算是算出来的，断网也能打开。</p>
-          <p class="tags"><em>Node</em><em>ESM</em><em>Service Worker</em></p>
-        </a>
-        <a class="card" href="https://0x101008.github.io/multiverse/" target="_blank" rel="noopener">
-          <div class="thumb thumb-stars"><span></span></div>
-          <h3>平行宇宙 · 相遇模拟器</h3>
-          <p>纯静态，没有后端、没有账号、没有埋点。Key 只待在你的浏览器里，服务端一个字节都不存。</p>
-          <p class="tags"><em>HTML/CSS/JS</em><em>SSE</em><em>CORS 直连</em></p>
-        </a>
-        <a class="card" href="https://0x101008.github.io/sticker/" target="_blank" rel="noopener">
-          <div class="thumb thumb-note"><span></span></div>
-          <h3>时光信笺</h3>
-          <p>写完一张纸条，到点它自己消失。这一版重写了四个安全问题：图片白名单、目录不可直读、销毁要授权、令牌不可预测。</p>
-          <p class="tags"><em>PHP</em><em>Docker</em><em>安全重写</em></p>
-        </a>
-        <a class="card" href="#doing" data-goto="doing">
-          <div class="thumb thumb-rack"><span></span></div>
-          <h3>家庭云 · 一个入口</h3>
-          <p>PVE 集群 + 门户 + 书库 + 影视 + 知识库 + 监控。新服务上线先过安全检查，再进主页。</p>
-          <p class="tags"><em>PVE</em><em>Nginx</em><em>frp</em><em>WireGuard</em></p>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 -->
-  <section class="panel" id="doing">
-    <div class="wrap">
-      <p class="kicker">03 — in progress</p>
-      <h2>这几件事还在做</h2>
-      <div class="list">
-        <div class="row"><span class="n">01</span><div><h4>把入口收成一条线</h4><p>所有公网服务收敛到一个门户，其余端口全关；认证、限速、日志各就各位。</p></div></div>
-        <div class="row"><span class="n">02</span><div><h4>让大模型掉线也别崩</h4><p>流式、多供应商、失败降级、离线兜底——静态托管也能用户自带 Key 直连。</p></div></div>
-        <div class="row"><span class="n">03</span><div><h4>把跑起来的证据留下</h4><p>每次改动都配一条可复现的命令输出；不写「应该好了」。</p></div></div>
-        <div class="row"><span class="n">04</span><div><h4>顺便练手绘</h4><p>这个页面本身就是练习：纸纹、手写体、撕纸转场，全部手写，没有模板。</p></div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 05 -->
-  <section class="panel" id="faq">
-    <div class="wrap">
-      <p class="kicker">04 — faq</p>
-      <h2>常被问到的三件事</h2>
-      <details open>
-        <summary>这些项目为什么几乎都没有依赖？</summary>
-        <p>因为要能长期自己维护。少一个框架就少一类半夜会坏的东西；能一行 <code>python3 server.py</code> 起起来的，就别上容器编排。</p>
-      </details>
-      <details>
-        <summary>「Key 只待在浏览器」是怎么做到的？</summary>
-        <p>服务端不代填、不转发。页面探测到没有后端时，直接向服务商发请求（跨域由服务商放行），Key 存在本机 localStorage，刷新后仍在，但从不离开这台设备。</p>
-      </details>
-      <details>
-        <summary>你平时怎么排障？</summary>
-        <p>先分层量：本机 127.0.0.1 多快、过一层反向代理多快、公网多快。三层数字一摆，是代码、配置还是链路，通常当场就清楚了。</p>
-      </details>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap foot">
-    <div>
-      <span class="sig">0x101008</span>
-      <p class="mini">手写的纸，撕开的转场——没有模板。</p>
-    </div>
-    <ul class="links">
-      <li><a href="https://github.com/0x101008" target="_blank" rel="noopener">GitHub</a></li>
-      <li><a href="https://0x101008.github.io/multiverse/" target="_blank" rel="noopener">multiverse</a></li>
-      <li><a href="https://0x101008.github.io/she-life/" target="_blank" rel="noopener">she-life</a></li>
-      <li><a href="https://0x101008.github.io/sticker/" target="_blank" rel="noopener">sticker</a></li>
-    </ul>
-  </div>
-</footer>
-
-<script type="module" src="./js/main.js"></script>
+<div class="toast" id="toast" role="status"><span class="toast__dot"></span><div><b>已解锁</b><span id="toastText">有人翻开了这本速写本</span></div></div>
+<script src="./js/scene.js"></script>
+<script src="./js/main.js"></script>
 </body>
 </html>
