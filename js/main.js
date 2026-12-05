@@ -1,3 +1,5 @@
+import { createTearLayer } from "./scene.js";
+
 /* ============================================================
    页面行为：平滑滚动、入场、卡片微倾、撕纸转场驱动。
    没有依赖、没有埋点；所有效果都能被降级关掉。
@@ -96,37 +98,9 @@ if (!reduced && window.matchMedia("(hover: hover) and (pointer: fine)").matches)
 /* ---------- 撕纸转场 ---------- */
 const canvas = document.getElementById("tear");
 let tear = null;
-let tearLoading = false;
-
-// three.js 有 670KB：首屏不需要它（内容全是静态 HTML），
-// 等用户真的快滚到段落边界时再拉，省掉首屏的大头。
-async function ensureTear() {
-  if (tear || tearLoading || reduced || !canvas) return tear;
-  tearLoading = true;
-  try {
-    const mod = await import("./scene.js");
-    tear = mod.createTearLayer(canvas);
-    if (!tear) document.body.classList.add("no-webgl");
-  } catch (err) {
-    document.body.classList.add("no-webgl");
-  }
-  tearLoading = false;
-  onScroll();
-  return tear;
-}
-
 if (!reduced && canvas) {
-  const near = () => window.scrollY > window.innerHeight * 0.35;
-  if (near()) ensureTear();
-  else {
-    const kick = () => {
-      if (near()) {
-        ensureTear();
-        removeEventListener("scroll", kick);
-      }
-    };
-    addEventListener("scroll", kick, { passive: true });
-  }
+  tear = createTearLayer(canvas);
+  if (!tear) document.body.classList.add("no-webgl");
 } else if (canvas) {
   document.body.classList.add("no-webgl");
 }
@@ -153,10 +127,7 @@ function onScroll() {
   ticking = true;
   requestAnimationFrame(() => {
     ticking = false;
-    if (!tear) {
-      if (!reduced && canvas && window.scrollY > window.innerHeight * 0.35) ensureTear();
-      return;
-    }
+    if (!tear) return;
     const vh = window.innerHeight;
     const win = vh * 0.7;
     const y = window.scrollY;
