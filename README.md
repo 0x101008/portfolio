@@ -3,7 +3,7 @@
 手绘速写本风格的个人作品集。纯静态：没有框架、没有构建步骤、没有追踪脚本。
 
 - **纸是底色**：纸纹用 CSS 渐变画，不加载图片；手写字用本地托管的 `Caveat` / `Patrick Hand` / `ZCOOL KuaiLe`（中文子集只切了页面用到的 561 个字形，726 KB → 53 KB）。
-- **撕纸转场**：段落之间的撕口是 Three.js 全屏 shader 逐像素画出来的（噪声毛边 + 纤维 + 边缘投影）。`three` 有 670 KB，因此**首屏不加载**——滚到第一处边界时才动态 `import()`。
+- **撕纸转场**：段落之间的撕口是全屏 WebGL shader 逐像素画的（噪声毛边 + 纤维 + 边缘投影）。没有引入 Three.js——这个效果只需要一个全屏三角形 + fragment shader，手写 90 行 WebGL1 就够，省掉 670 KB。
 - **降级**：WebGL 不可用、或系统开了「减少动态效果」时，`body` 打上 `no-webgl`，撕纸层完全不出现，内容照常可读。
 
 ## 结构
@@ -11,9 +11,8 @@
 ```
 index.html          六个段落：hero / about / work / doing / faq / footer
 css/style.css       排版、纸纹、手绘边框（SVG feTurbulence + feDisplacementMap）
-js/main.js          平滑滚动、入场、卡片微倾、撕纸进度驱动（含懒加载 three）
-js/scene.js         撕纸 shader（顶点/片元着色器 + 渲染循环）
-js/three.module.min.js  three r160（MIT）
+js/main.js          平滑滚动、入场、卡片微倾、撕纸进度驱动
+js/scene.js         撕纸 shader（手写 WebGL1：顶点/片元着色器 + 渲染循环）
 fonts/              四个 woff2 子集
 assets/favicon.svg
 ```
@@ -29,7 +28,7 @@ python3 -m http.server 8080
 
 | 项目 | 结果 |
 |---|---|
-| 首屏传输 | 199,507 B（含字体与 CSS；three 由懒加载另算 670 KB） |
+| 首屏传输 | 约 148 KB（含 53 KB 中文子集字体与 14 KB CSS） |
 | 加载耗时 | 652 ms（headless Chromium，本机） |
 | 控制台 / 失败请求 | 0 / 0 |
 | 字体 | ZCOOL KuaiLe / Caveat 400+700 / Patrick Hand 全部 loaded |
