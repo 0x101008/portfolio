@@ -115,7 +115,7 @@ function measure() {
   boundaries = panels
     .slice(1)
     .map((el) => ({ y: el.getBoundingClientRect().top + window.scrollY - vh }))
-    .filter((b) => b.y > 0);
+    .filter((b) => b.y > -1); // 第一处边界的锚点正好是 0，别被过滤掉
 }
 measure();
 addEventListener("resize", measure, { passive: true });
