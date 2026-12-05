@@ -1,150 +1,125 @@
-import { createTearLayer } from "./scene.js";
+/* 交互：预加载、入场、导航撕纸跳转、纸卡微倾、成就弹出。零依赖。 */
+(function () {
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pre = document.getElementById('preloader');
+  var pctEl = document.getElementById('pct');
+  var app = document.getElementById('app');
 
-/* ============================================================
-   页面行为：平滑滚动、入场、卡片微倾、撕纸转场驱动。
-   没有依赖、没有埋点；所有效果都能被降级关掉。
-   ============================================================ */
+  /* ---------- 预加载：字体就绪 + 短促的补足，最多 1.6s ---------- */
+  var done = false, pct = 0, t0 = performance.now();
+  function finish() {
+    if (done) return; done = true;
+    pctEl.textContent = '100%';
+    setTimeout(function () {
+      pre.classList.add('done');
+      app.classList.add('ready');
+      document.body.classList.add('loaded');
+      setTimeout(function () { pre.style.display = 'none'; }, 1200);
+      document.querySelectorAll('[data-reveal]').forEach(function (el) { reveal(el); });
+    }, reduce ? 60 : 240);
+  }
+  function tick() {
+    if (done) return;
+    var ms = performance.now() - t0;
+    var target = Math.min(96, 100 * (1 - Math.pow(0.012, ms / 1000)));
+    pct = Math.max(pct, target);
+    pctEl.textContent = Math.round(pct) + '%';
+    if (ms > 2200) return finish();
+    requestAnimationFrame(tick);
+  }
+  var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  fontsReady.then(function () { setTimeout(finish, reduce ? 0 : 260); });
+  requestAnimationFrame(tick);
+  setTimeout(finish, 2600); /* 兜底：字体卡住也不白屏 */
 
-
-const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const GOTO_OFFSET = 0;
-
-/* ---------- 平滑滚动 ---------- */
-// 不用 scroll-behavior:smooth：它和撕纸进度都要读 scrollY，原生平滑会让
-// 转场与位置不同步。这里自己缓动，结束时正好停在段落顶部。
-let scrollAnim = 0;
-function animateScrollTo(y) {
-  cancelAnimationFrame(scrollAnim);
-  const start = window.scrollY;
-  const dist = y - start;
-  if (Math.abs(dist) < 2) return;
-  const dur = Math.min(900, Math.max(320, Math.abs(dist) * 0.55));
-  const t0 = performance.now();
-  const step = (now) => {
-    const p = Math.min(1, (now - t0) / dur);
-    const e = 1 - Math.pow(1 - p, 3); // easeOutCubic
-    window.scrollTo(0, start + dist * e);
-    if (p < 1) scrollAnim = requestAnimationFrame(step);
-  };
-  scrollAnim = requestAnimationFrame(step);
-}
-
-function gotoId(id) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const y = el.getBoundingClientRect().top + window.scrollY + GOTO_OFFSET;
-  if (reduced) window.scrollTo(0, y);
-  else animateScrollTo(y);
-}
-
-document.querySelectorAll("[data-goto]").forEach((a) => {
-  a.addEventListener("click", (ev) => {
-    const id = a.getAttribute("data-goto");
-    if (!document.getElementById(id)) return;
-    ev.preventDefault();
-    gotoId(id);
-    history.replaceState(null, "", "#" + id);
+  /* ---------- 入场 ---------- */
+  function reveal(el) {
+    if (el.classList.contains('in')) return;
+    var r = el.getBoundingClientRect();
+    if (r.top < innerHeight * 0.92) el.classList.add('in');
+  }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+  document.querySelectorAll('[data-reveal]').forEach(function (el, i) {
+    el.style.transitionDelay = Math.min(i % 6, 5) * 55 + 'ms';
+    io.observe(el);
   });
-});
 
-/* ---------- 入场：元素滚进视口才淡入 ---------- */
-const revealTargets = [
-  ...document.querySelectorAll(".panel .kicker, .panel h2, .panel .prose, .panel .facts"),
-  ...document.querySelectorAll(".card, .row, details, .hero-inner"),
-];
-revealTargets.forEach((el) => el.classList.add("reveal"));
+  /* ---------- 导航：撕纸转场 ---------- */
+  var navs = [].slice.call(document.querySelectorAll('.nav-btn'));
+  var ids = navs.map(function (a) { return a.getAttribute('href').slice(1); });
+  function setActive(id) {
+    navs.forEach(function (a) {
+      a.classList.toggle('on', a.getAttribute('href') === '#' + id);
+    });
+  }
+  navs.forEach(function (a) {
+    a.addEventListener('click', function (ev) {
+      var id = a.getAttribute('href').slice(1);
+      var target = document.getElementById(id);
+      if (!target) return;
+      ev.preventDefault();
+      var go = function () {
+        var y = target.getBoundingClientRect().top + scrollY - 56;
+        window.scrollTo(0, y);
+        setActive(id);
+        history.replaceState(null, '', '#' + id);
+      };
+      if (window.__TEAR && !reduce) {
+        if (!window.__TEAR.sweep(go)) go();
+      } else go();
+    });
+  });
+  var spy = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) setActive(e.target.id); });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  ids.forEach(function (id) { var el = document.getElementById(id); if (el) spy.observe(el); });
 
-if (reduced || !("IntersectionObserver" in window)) {
-  revealTargets.forEach((el) => el.classList.add("in"));
-} else {
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add("in");
-          io.unobserve(e.target);
-        }
+  /* ---------- 纸卡微倾（只在有指针的设备上） ---------- */
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
+    document.querySelectorAll('.card,.paper').forEach(function (el) {
+      var rot = (Math.random() * 1.6 - 0.8).toFixed(2);
+      el.style.setProperty('--rot', rot + 'deg');
+      el.addEventListener('pointermove', function (ev) {
+        var r = el.getBoundingClientRect();
+        var dx = (ev.clientX - r.left) / r.width - 0.5;
+        var dy = (ev.clientY - r.top) / r.height - 0.5;
+        el.style.transform = 'translateY(-4px) rotate(' + (rot * 1 + dx * 1.6) + 'deg) perspective(700px) rotateX(' + (-dy * 3.2) + 'deg) rotateY(' + (dx * 3.6) + 'deg)';
       });
-    },
-    { rootMargin: "0px 0px -12% 0px", threshold: 0.08 }
-  );
-  revealTargets.forEach((el) => io.observe(el));
-}
+      el.addEventListener('pointerleave', function () { el.style.transform = ''; });
+    });
+  } else {
+    document.querySelectorAll('.card,.paper').forEach(function (el) {
+      el.style.setProperty('--rot', (Math.random() * 1.2 - 0.6).toFixed(2) + 'deg');
+    });
+  }
 
-/* ---------- 卡片微倾：只对精细指针生效 ---------- */
-if (!reduced && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  document.querySelectorAll(".card").forEach((card) => {
-    let raf = 0;
-    const onMove = (ev) => {
-      const r = card.getBoundingClientRect();
-      const px = (ev.clientX - r.left) / r.width - 0.5;
-      const py = (ev.clientY - r.top) / r.height - 0.5;
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        card.style.transform =
-          `perspective(900px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 6).toFixed(2)}deg) translateY(-3px)`;
-      });
-    };
-    const reset = () => {
-      cancelAnimationFrame(raf);
-      card.style.transform = "";
-    };
-    card.addEventListener("pointermove", onMove);
-    card.addEventListener("pointerleave", reset);
-    card.addEventListener("blur", reset);
+  /* ---------- 成就弹出 ---------- */
+  var toast = document.getElementById('toast');
+  var toastText = document.getElementById('toastText');
+  var shown = {};
+  function pop(text, key) {
+    if (shown[key]) return; shown[key] = 1;
+    toastText.textContent = text;
+    toast.classList.add('show');
+    setTimeout(function () { toast.classList.remove('show'); }, 3600);
+  }
+  setTimeout(function () { pop('有人翻开了这本速写本', 'open'); }, reduce ? 400 : 1800);
+  var reached = false;
+  addEventListener('scroll', function () {
+    if (reached) return;
+    if (scrollY > 1200) { reached = true; pop('读到「作品」了', 'work'); }
+  }, { passive: true });
+  document.querySelectorAll('.card').forEach(function (c) {
+    c.addEventListener('click', function () { pop('出去了，记得回来', 'out'); });
   });
-}
-
-/* ---------- 撕纸转场 ---------- */
-const canvas = document.getElementById("tear");
-let tear = null;
-if (!reduced && canvas) {
-  tear = createTearLayer(canvas);
-  if (!tear) document.body.classList.add("no-webgl");
-} else if (canvas) {
-  document.body.classList.add("no-webgl");
-}
-
-// 每两个段落之间有一个「撕裂窗口」：下一段从屏幕底部升上来时，纸被撕开一次。
-// 锚点 = 下一段顶部 - 1 屏（它刚露头的位置），窗口 0.7 屏——太短会抖，太长会糊住内容。
-const panels = [...document.querySelectorAll(".panel")];
-let boundaries = [];
-
-function measure() {
-  const vh = window.innerHeight;
-  boundaries = panels
-    .slice(1)
-    .map((el) => ({ y: el.getBoundingClientRect().top + window.scrollY - vh }))
-    .filter((b) => b.y > -1); // 第一处边界的锚点正好是 0，别被过滤掉
-}
-measure();
-addEventListener("resize", measure, { passive: true });
-addEventListener("load", measure);
-
-let ticking = false;
-function onScroll() {
-  if (ticking) return;
-  ticking = true;
-  requestAnimationFrame(() => {
-    ticking = false;
-    if (!tear) return;
-    const vh = window.innerHeight;
-    const win = vh * 0.7;
-    const y = window.scrollY;
-    let best = null;
-    for (const b of boundaries) {
-      const t = (y - b.y) / win;
-      if (t > -0.02 && t < 1.02) {
-        best = t;
-        break;
-      }
-    }
-    if (best === null) tear.set(0, false);
-    else tear.set(Math.max(0, Math.min(1, best)), true);
+  document.querySelectorAll('.faq dt').forEach(function (dt, i) {
+    dt.addEventListener('click', function () { pop('问了个好问题', 'faq' + i); });
   });
-}
-addEventListener("scroll", onScroll, { passive: true });
-onScroll();
 
-/* ---------- 键盘可达性：Tab 到锚点时不要被固定顶栏挡住 ---------- */
-document.querySelectorAll("section[id], main[id]").forEach((s) => s.style.scrollMarginTop = "18px");
+  /* ---------- 滚动到顶时高亮第一个 ---------- */
+  addEventListener('scroll', function () {
+    if (scrollY < innerHeight * 0.6) setActive('');
+  }, { passive: true });
+})();
