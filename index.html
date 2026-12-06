@@ -3,47 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>0x101008 · 手绘速写本</title>
-<meta name="description" content="0x101008 的作品集：手绘纸面风格，自己写 WebGL 撕纸转场，零依赖。">
+<title>0x101008 · 手绘速写本作品集</title>
+<meta name="description" content="0x101008 的作品集：手绘纸面、纸撕转场、零依赖。">
 <link rel="icon" href="./assets/favicon.svg">
-<link rel="preload" as="font" type="font/woff2" href="./fonts/cabin-400.sub.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/inter-400.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="./fonts/kuaile.sub.woff2" crossorigin>
 <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
 <svg class="defs" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 
-<div class="preloader" id="preloader" aria-hidden="true">
-  <div class="preloader__half preloader__half--left"></div>
-  <div class="preloader__half preloader__half--right"></div>
-  <div class="preloader__center">
-    <span class="preloader__pct" id="pct">0%</span>
-    <svg class="preloader__ring" viewBox="0 0 100 100" width="120" height="120"><circle cx="50" cy="50" r="45" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="10 15" opacity=".85"/></svg>
-    <span class="preloader__hint">正在铺纸</span>
+<!-- 预加载：两张纸合拢 → 拉开 -->
+<div class="preloader" id="preloader">
+  <div class="preloader__half preloader__half--left"><span class="preloader__word">0x101008</span></div>
+  <div class="preloader__half preloader__half--right"><span class="preloader__word">SKETCHBOOK</span></div>
+  <div class="preloader__percentage"><span id="pct">0%</span>
+    <svg class="preloader__ring" viewBox="0 0 100 100" width="120" height="120" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="#0a0a0a" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="9 14" opacity=".8"/></svg>
   </div>
 </div>
 
 <div class="app" id="app">
-  <nav class="nav" aria-label="站点导航">
-    <a class="nav-btn" href="#about"><i></i><span>关于</span></a>
-    <a class="nav-btn" href="#work"><i></i><span>作品</span></a>
-    <a class="nav-btn" href="#studio"><i></i><span>在做</span></a>
-    <a class="nav-btn" href="#awards"><i></i><span>里程碑</span></a>
-    <a class="nav-btn" href="#faq"><i></i><span>问答</span></a>
-  </nav>
-
   <main>
     <section class="hero" id="top">
-      <p class="hero__kicker" data-reveal>手绘速写本 · 2026</p>
-      <h1 class="hero__title"><span class="hero__name" data-reveal>0x101008</span></h1>
+      <p class="hand-kicker" data-reveal>SKETCHBOOK · 2026</p>
+      <h1 class="hero__title" data-reveal>0x101008</h1>
       <p class="hero__sub" data-reveal>自己写代码的人。<br>纸面是真的，撕口是 shader 现画的。</p>
       <p class="hero__meta" data-reveal>FAMILY SERVER · 14 REPOS · ZERO DEPENDENCIES</p>
-      <div class="hero__scroll" aria-hidden="true"><span>SCROLL</span><svg viewBox="0 0 24 40" width="18" height="30"><path d="M12 2c4 6 4 10 0 14s-4 8 0 12 4 6 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+      <button class="paper-btn hero__cta" data-reveal data-goto="#work">翻开速写本</button>
     </section>
 
     <section class="sec" id="about">
-      <h2 class="sec__title" data-reveal><span class="ink">关于</span><em>About Me</em></h2>
-      <div class="paper" data-reveal>
+      <h2 class="sec-title" data-reveal><span class="cn">关于</span><span class="hand-label">ABOUT ME</span></h2>
+      <article class="paper sr" data-reveal>
         <p>这里放的是我自己在用的东西：一台 PVE 家庭服务器、几个自己写完又自己维护的项目、还有一堆为了「顺手」而造的小工具。</p>
         <p>不喜欢留半成品。写出来的东西要能跑、能验、能回滚；说不清的就说不知道。</p>
         <ul class="facts">
@@ -51,79 +42,142 @@
           <li><b>代码</b><span>JS / Python / PHP，偏静态、偏零依赖</span></li>
           <li><b>原则</b><span>先取证再动手，改前备份，改后实测</span></li>
         </ul>
-      </div>
+      </article>
     </section>
 
     <section class="sec" id="work">
-      <h2 class="sec__title" data-reveal><span class="ink">作品</span><em>Projects</em></h2>
-      <div class="cards" id="cards">
-        <a class="card" href="https://0x101008.github.io/she-life/" target="_blank" rel="noopener" data-reveal>
-          <span class="card__tag">AI · Chat</span>
-          <h3>她没有完整的一生</h3>
+      <h2 class="sec-title" data-reveal><span class="cn">作品</span><span class="hand-label">PROJECTS</span></h2>
+      <div class="cards">
+        <a class="paper card sr" href="https://0x101008.github.io/she-life/" target="_blank" rel="noopener" data-reveal>
+          <span class="hand-label">AI · CHAT</span><h3>她没有完整的一生</h3>
           <p>一个只属于一个人的聊天站。她自己写前端、自己写兼容层，断网时也能安静地待在那儿。</p>
-          <span class="card__link">打开 →</span>
+          <span class="card__link">OPEN →</span>
         </a>
-        <a class="card" href="https://0x101008.github.io/multiverse/" target="_blank" rel="noopener" data-reveal>
-          <span class="card__tag">Generative</span>
-          <h3>Multiverse</h3>
+        <a class="paper card sr" href="https://0x101008.github.io/multiverse/" target="_blank" rel="noopener" data-reveal>
+          <span class="hand-label">GENERATIVE</span><h3>Multiverse</h3>
           <p>每一次相遇给一条时间线。打开它，宇宙会给你一个概率。</p>
-          <span class="card__link">打开 →</span>
+          <span class="card__link">OPEN →</span>
         </a>
-        <a class="card" href="https://0x101008.github.io/sticker/" target="_blank" rel="noopener" data-reveal>
-          <span class="card__tag">PHP · Self-hosted</span>
-          <h3>时光信笺</h3>
+        <a class="paper card sr" href="https://0x101008.github.io/sticker/" target="_blank" rel="noopener" data-reveal>
+          <span class="hand-label">PHP · SELF-HOSTED</span><h3>时光信笺</h3>
           <p>写一张会自己消失的纸条。过期时间、密码、附图，全部自己扛。</p>
-          <span class="card__link">看看 →</span>
+          <span class="card__link">LOOK →</span>
         </a>
-        <div class="card card--ghost" data-reveal>
-          <span class="card__tag">Homelab</span>
-          <h3>家庭云</h3>
+        <div class="paper card card--ghost sr" data-reveal>
+          <span class="hand-label">HOMELAB</span><h3>家庭云</h3>
           <p>PVE 上的那一整套：门户、知识库、影视、阅读、音游、监控。不公开，但每天都在跑。</p>
-          <span class="card__link">私有</span>
+          <span class="card__link">PRIVATE</span>
         </div>
       </div>
     </section>
 
     <section class="sec" id="studio">
-      <h2 class="sec__title" data-reveal><span class="ink">在做</span><em>The Studio</em></h2>
-      <div class="paper paper--list" data-reveal>
+      <h2 class="sec-title" data-reveal><span class="cn">在做</span><span class="hand-label">THE STUDIO</span></h2>
+      <article class="paper sr" data-reveal>
         <ul class="doing">
           <li><b>维护</b><span>家庭服务器与十几个自建服务，出事自己修</span></li>
           <li><b>写</b><span>零依赖的小工具：WebGL 撕纸、字体子集、静态兼容层</span></li>
           <li><b>学</b><span>把「先取证、再动手」练成习惯</span></li>
         </ul>
-      </div>
+      </article>
     </section>
 
     <section class="sec" id="awards">
-      <h2 class="sec__title" data-reveal><span class="ink">里程碑</span><em>Awards &amp; Marks</em></h2>
-      <ol class="awards">
-        <li data-reveal><b>2026 · 12</b><span>作品集上线：手写 WebGL 撕纸，零依赖，首屏 87 KB</span></li>
-        <li data-reveal><b>2026 · 12</b><span>三个项目迁到 GitHub Pages，静态直连上游 API</span></li>
-        <li data-reveal><b>2026 · 11</b><span>家庭云六件套上线：知识库 / 花色工坊 / 蜜罐 / IaC / 阅读 / 影视</span></li>
-        <li data-reveal><b>2026 · 11</b><span>Windows 11 + 4060 Ti 直通工作机落地</span></li>
+      <h2 class="sec-title" data-reveal><span class="cn">里程碑</span><span class="hand-label">AWARDS &amp; MARKS</span></h2>
+      <ol class="awards" data-reveal>
+        <li><b>2026 · 12</b><span>作品集上线：手写 WebGL 撕纸，零依赖</span></li>
+        <li><b>2026 · 12</b><span>三个项目迁到 GitHub Pages，静态直连上游 API</span></li>
+        <li><b>2026 · 11</b><span>家庭云六件套上线：知识库 / 花色工坊 / 蜜罐 / IaC / 阅读 / 影视</span></li>
+        <li><b>2026 · 11</b><span>Windows 11 + 4060 Ti 直通工作机落地</span></li>
       </ol>
     </section>
 
     <section class="sec" id="faq">
-      <h2 class="sec__title" data-reveal><span class="ink">问答</span><em>FAQ</em></h2>
-      <dl class="faq" data-reveal>
-        <dt>这个站是什么做的？</dt><dd>一个 HTML 文件、一份 CSS、两份 JS，没有任何框架和 CDN。撕纸转场是我自己写的 fragment shader。</dd>
-        <dt>为什么字是手写的？</dt><dd>Cabin Sketch 与 ZCOOL 快乐体，都做了子集化，只留页面真正用到的字形。</dd>
-        <dt>能联系我吗？</dt><dd>看 GitHub：<a href="https://github.com/0x101008" target="_blank" rel="noopener">@0x101008</a>。</dd>
+      <h2 class="sec-title" data-reveal><span class="cn">问答</span><span class="hand-label">FAQ</span></h2>
+      <dl class="faq paper sr" data-reveal>
+        <dt>这个站是什么做的？</dt><dd>一个 HTML、一份 CSS、两份 JS。没有框架、没有 CDN，撕纸转场是手写的 fragment shader。</dd>
+        <dt>为什么字是手写的？</dt><dd>Patrick Hand / Caveat / Cabin Sketch / ZCOOL 快乐体，全部子集化，只留页面真正用到的字形。</dd>
+        <dt>能联系我吗？</dt><dd>GitHub：<a href="https://github.com/0x101008" target="_blank" rel="noopener">@0x101008</a>。</dd>
       </dl>
     </section>
   </main>
 
-  <footer class="foot">
-    <span>© 2026 0x101008</span>
-    <span class="foot__mid">纸是真的，撕口是算出来的</span>
-    <a href="https://github.com/0x101008" target="_blank" rel="noopener">GitHub ↗</a>
+  <footer class="foot" data-reveal>
+    <span class="hand-label">© 2026 0x101008</span>
+    <span class="hand-label foot__mid">纸是真的，撕口是算出来的</span>
+    <a class="hand-label" href="https://github.com/0x101008" target="_blank" rel="noopener">GITHUB ↗</a>
   </footer>
 </div>
 
+<!-- 底部手绘按钮条 -->
+<div class="navigation-ui" id="nav">
+  <div class="nav-controls">
+    <button class="nav-btn" data-goto="#about" aria-label="关于"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.6-4 4-6 7-6s5.4 2 7 6"/></svg></button>
+    <button class="nav-btn" data-goto="#work" aria-label="作品"><svg viewBox="0 0 24 24"><path d="M3 8h7l2 3h9v9H3z"/><path d="M3 8V5h6l2 3"/></svg></button>
+    <button class="nav-btn" data-goto="#studio" aria-label="在做"><svg viewBox="0 0 24 24"><path d="M4 18V7h16v11z"/><path d="M9 7V4h6v3"/><path d="M4 13h16"/></svg></button>
+    <button class="nav-btn" data-goto="#awards" aria-label="里程碑"><svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0z"/><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3"/><path d="M12 14v4M9 20h6"/></svg></button>
+    <button class="nav-btn" data-panel="map" aria-label="地图"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+    <button class="nav-btn" data-panel="achievements" aria-label="成就"><svg viewBox="0 0 24 24"><path d="M6 4h12v5a6 6 0 0 1-12 0z"/><path d="M12 15v4M8 20h8"/></svg></button>
+    <button class="nav-btn" data-panel="audio" aria-label="声音"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l4 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
+  </div>
+</div>
+
+<!-- 地图面板 -->
+<aside class="map-panel" id="panel-map" aria-hidden="true">
+  <div class="map-content-clipped">
+    <div class="map-header"><h3>THE MAP</h3><button class="close-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="map-container">
+      <svg class="map-image" viewBox="0 0 400 300" role="img" aria-label="房间地图">
+        <rect width="400" height="300" fill="none"/>
+        <path d="M14 16h160v92H14z" fill="#fff" stroke="#0a0a0a" stroke-width="2.2" stroke-linejoin="round" filter="url(#rough)"/>
+        <path d="M14 128h150v128H14z" fill="#fff" stroke="#0a0a0a" stroke-width="2.2" stroke-linejoin="round" filter="url(#rough)"/>
+        <path d="M196 16h190v96H196z" fill="#fff" stroke="#0a0a0a" stroke-width="2.2" stroke-linejoin="round" filter="url(#rough)"/>
+        <path d="M196 136h190v120H196z" fill="#fff" stroke="#0a0a0a" stroke-width="2.2" stroke-linejoin="round" filter="url(#rough)"/>
+        <path d="M172 40c8-6 16 4 12 12M172 190c8-6 16 4 12 12" fill="none" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>
+      </svg>
+      <button class="map-hover-zone zone-about" data-goto="#about" aria-label="关于房间"></button>
+      <button class="map-hover-zone zone-gallery" data-goto="#work" aria-label="作品房间"></button>
+      <button class="map-hover-zone zone-contact" data-goto="#faq" aria-label="问答房间"></button>
+      <button class="map-hover-zone zone-studio" data-goto="#studio" aria-label="工作室"></button>
+      <span class="map-room-label about">关于</span>
+      <span class="map-room-label gallery">作品</span>
+      <span class="map-room-label contact">问答</span>
+      <span class="map-room-label studio">工作室</span>
+    </div>
+  </div>
+</aside>
+
+<!-- 成就面板 -->
+<aside class="achievements-panel" id="panel-achievements" aria-hidden="true">
+  <div class="achievements-card">
+    <div class="achievements-header"><h3>ACHIEVEMENTS</h3><button class="close-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="achievements-list" id="achList">
+      <div class="achievement-item locked" data-ach="open"><div class="achievement-icon">✎</div><div class="achievement-text"><span class="achievement-title">翻开速写本</span><span class="achievement-label">第一次打开</span></div></div>
+      <div class="achievement-item locked" data-ach="work"><div class="achievement-icon">▤</div><div class="achievement-text"><span class="achievement-title">看到作品</span><span class="achievement-label">滚到作品区</span></div></div>
+      <div class="achievement-item locked" data-ach="map"><div class="achievement-icon">⌘</div><div class="achievement-text"><span class="achievement-title">拿到地图</span><span class="achievement-label">打开一次地图</span></div></div>
+      <div class="achievement-item locked" data-ach="faq"><div class="achievement-icon">?</div><div class="achievement-text"><span class="achievement-title">问了个好问题</span><span class="achievement-label">点开一条问答</span></div></div>
+      <div class="achievement-item locked" data-ach="deep"><div class="achievement-icon">≡</div><div class="achievement-text"><span class="achievement-title">读到底</span><span class="achievement-label">滚到页脚</span></div></div>
+    </div>
+    <div class="achievements-footer"><span id="achCount">0</span> / 5 解锁</div>
+  </div>
+</aside>
+
+<!-- 声音面板 -->
+<aside class="audio-panel" id="panel-audio" aria-hidden="true">
+  <div class="audio-card">
+    <div class="audio-header"><h3>SOUND</h3><button class="close-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="audio-sliders-container">
+      <div class="slider-group"><label class="slider-label" for="vol-amb">环境声 <span id="vol-amb-val">0%</span></label><input class="paper-slider" id="vol-amb" type="range" min="0" max="100" value="0"></div>
+      <div class="slider-group"><label class="slider-label" for="vol-sfx">翻页声 <span id="vol-sfx-val">60%</span></label><input class="paper-slider" id="vol-sfx" type="range" min="0" max="100" value="60"></div>
+      <p class="audio-note">没有音频文件：翻页声是 WebAudio 现场合成的纸张摩擦。</p>
+    </div>
+  </div>
+</aside>
+
+<div class="menu-overlay" id="overlay" aria-hidden="true"></div>
 <canvas id="tear" aria-hidden="true"></canvas>
-<div class="toast" id="toast" role="status"><span class="toast__dot"></span><div><b>已解锁</b><span id="toastText">有人翻开了这本速写本</span></div></div>
+<div class="achievement-popup" id="popup"><div class="popup-content"><div class="checkbox"><svg class="checkmark" viewBox="0 0 24 24"><path d="M5 13l4 4 10-11" fill="none" stroke="#0a0a0a" stroke-width="2.6" stroke-linecap="round"/></svg></div><div class="text-content"><span class="title">ACHIEVEMENT UNLOCKED</span><span class="description" id="popupText">翻开速写本</span></div></div></div>
+<script src="./js/audio.js"></script>
 <script src="./js/scene.js"></script>
 <script src="./js/main.js"></script>
 </body>
