@@ -1,8 +1,19 @@
 /* WebAudio 现场合成：翻页的纸张摩擦声 + 可选的低音量环境垫。不加载任何音频文件。 */
 (function () {
-  var ctx = null, ambGain = null, sfxVol = 0.6, ambVol = 0;
+  var ctx = null, ambGain = null, sfxVol = 0.6, ambVol = 0, armed = false;
+
+  /* 浏览器要求音频上下文必须在用户手势之后创建，否则只会得到一条警告并保持 suspended。
+     这里记一个 armed 标记：首次 pointerdown / keydown 之后才允许真正建上下文。 */
+  function arm() {
+    armed = true;
+    window.removeEventListener('pointerdown', arm, true);
+    window.removeEventListener('keydown', arm, true);
+  }
+  window.addEventListener('pointerdown', arm, true);
+  window.addEventListener('keydown', arm, true);
 
   function ac() {
+    if (!armed) return null;
     if (!ctx) {
       var C = window.AudioContext || window.webkitAudioContext;
       if (!C) return null;
